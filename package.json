@@ -1,0 +1,49 @@
+{
+  "name": "native-tab-merge",
+  "displayName": "Native Tab Merge",
+  "description": "macOS 프로젝트 창 자동 병합, Merge 단축키와 선택형 프로젝트 탭 색상 테마",
+  "publisher": "local-una",
+  "version": "1.1.0",
+  "engines": {
+    "vscode": "^1.103.1"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "제한 모드에서는 설치 파일을 변경하지 않습니다."
+    }
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "contributes": {
+    "configurationDefaults": {
+      "window.title": "${rootNameShort}"
+    },
+    "commands": [
+      {
+        "command": "nativeTabMerge.merge",
+        "title": "Native Tab Merge: Merge All Windows"
+      },
+      {
+        "command": "nativeTabMerge.theme",
+        "title": "Native Tab Merge: 프로젝트 탭 색상 테마 적용"
+      },
+      {
+        "command": "nativeTabMerge.restore",
+        "title": "Native Tab Merge: 기본 프로젝트 탭으로 복구"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "nativeTabMerge.merge",
+        "key": "cmd+alt+shift+m",
+        "when": "isMac"
+      }
+    ]
+  }
+}
