@@ -41,7 +41,7 @@ export function projectTabRoot(body){
     .add{font-size:20px}svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7}
   `;
   const nav=document.createElement('nav');
-  nav.setAttribute('aria-label','프로젝트 탭');
+  nav.setAttribute('aria-label','Project Tabs');
   shadow.append(style,nav);
   function tint(hex){
     for(const [key,rgb] of Object.entries(palette(hex)))nav.style.setProperty('--'+key,'rgb('+rgb.join(',')+')');
@@ -60,7 +60,7 @@ export function projectTabRoot(body){
       const tab=button(name,'','tab');
       tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(i===active));
       const label=document.createElement('span'),close=document.createElement('span');
-      label.textContent=name;label.className='label';close.className='close';close.textContent='×';close.title='닫기';
+      label.textContent=name;label.className='label';close.className='close';close.textContent='×';close.title='Close';
       tab.append(label,close);
       close.onclick=e=>{e.stopPropagation();send('close',i);};
       tab.onclick=e=>{if(e.detail===0)send('select',i);};
@@ -84,8 +84,8 @@ export function projectTabRoot(body){
       };
       tab.onlostpointercapture=()=>{drag=null;clear();};
     });
-    button('새 프로젝트 창','+','add').onclick=()=>send('new');
-    const picker=button('화면에서 색상 추출','','picker');
+    button('New Project Window','+','add').onclick=()=>send('new');
+    const picker=button('Pick a Color from the Screen','','picker');
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('viewBox','0 0 24 24');
     const path=document.createElementNS(svg.namespaceURI,'path');
@@ -93,7 +93,7 @@ export function projectTabRoot(body){
     svg.append(path);picker.append(svg);
     picker.onclick=async()=>{
       try{send('color',(await new EyeDropper().open()).sRGBHex);}
-      catch(e){if(e.name!=='AbortError')picker.title='색상 추출 실패 · '+e.message;}
+      catch(e){if(e.name!=='AbortError')picker.title='Could not pick a color: '+e.message;}
     };
   }
   ipc.on(channel,(_,op,...args)=>{

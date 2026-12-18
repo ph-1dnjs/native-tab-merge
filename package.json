@@ -15,7 +15,7 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "제한 모드에서는 설치 파일을 변경하지 않습니다."
+      "description": "Installation files are left unchanged in Restricted Mode."
     }
   },
   "extensionKind": [
@@ -32,11 +32,11 @@
       },
       {
         "command": "nativeTabMerge.theme",
-        "title": "Native Tab Merge: 프로젝트 탭 색상 테마 적용"
+        "title": "Native Tab Merge: Apply Project Tab Theme"
       },
       {
         "command": "nativeTabMerge.restore",
-        "title": "Native Tab Merge: 기본 프로젝트 탭으로 복구"
+        "title": "Native Tab Merge: Restore Default Project Tabs"
       }
     ],
     "keybindings": [

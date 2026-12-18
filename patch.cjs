@@ -27,10 +27,10 @@ module.exports=function patch(root,restore){
     const file=path.join(out,name),backup=path.join(dir,path.basename(name)+'.original');
     const current=fs.readFileSync(file);
     const original=present?fs.readFileSync(backup):current;
-    if(digest(original)!==hash)throw Error('원본이 지원하는 VS Code 1.103.1과 다릅니다. '+name);
+    if(digest(original)!==hash)throw Error('This file does not match the supported VS Code 1.103.1 build: '+name);
     const modified=Buffer.from(edit(original.toString()));
-    if(!restore && name.startsWith('vs/') && !modified.includes('ddn=function(i){it.vscode.ipcRenderer.send'))throw Error('병합 명령 위치가 일치하지 않습니다.');
-    if(!current.equals(original)&&!current.equals(modified))throw Error('다른 변경이 있어 덮어쓰지 않았습니다. '+name);
+    if(!restore && name.startsWith('vs/') && !modified.includes('ddn=function(i){it.vscode.ipcRenderer.send'))throw Error('Could not locate the window merge command.');
+    if(!current.equals(original)&&!current.equals(modified))throw Error('Skipped this file because it contains other changes: '+name);
     return {file,backup,current,original,after:restore?original:modified};
   });
   if(present && !restore && changes.every(c=>c.current.equals(c.after)))return false;
@@ -58,6 +58,6 @@ module.exports=function patch(root,restore){
   return true;
 };
 if(require.main===module){
-  if(process.argv[2]!=='restore')throw Error('복구 전용입니다.');
+  if(process.argv[2]!=='restore')throw Error('This command only supports restore.');
   module.exports('/Applications/Visual Studio Code.app/Contents/Resources/app',true);
 }

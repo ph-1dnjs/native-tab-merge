@@ -45,26 +45,26 @@ async function mergeAtStartup(context) {
 const hasTheme = root => fs.existsSync(path.join(root, 'out/folder-tabs/tabs-main.js'));
 
 async function changeTheme(restore) {
-  if (!vscode.workspace.isTrusted) return vscode.window.showWarningMessage('신뢰된 창에서만 테마를 변경할 수 있습니다.');
-  if (vscode.version !== '1.103.1') return vscode.window.showErrorMessage('색상 테마는 VS Code 1.103.1 전용입니다.');
+  if (!vscode.workspace.isTrusted) return vscode.window.showWarningMessage('You can only change the tab theme in a trusted workspace.');
+  if (vscode.version !== '1.103.1') return vscode.window.showErrorMessage('Custom tab colors require VS Code 1.103.1.');
   const installed = '/Applications/Visual Studio Code.app/Contents/Resources/app';
   const root = vscode.env.appRoot.includes('/AppTranslocation/') ? installed : vscode.env.appRoot;
   if (!restore && hasTheme(root)) {
-    return vscode.window.showInformationMessage('프로젝트 탭 오른쪽의 스포이드로 색을 선택하세요. 탭이 보이지 않으면 VS Code를 완전히 종료하고 다시 여세요.');
+    return vscode.window.showInformationMessage('Use the eyedropper to the right of the project tabs to pick a color. If the tabs are missing, quit and reopen VS Code.');
   }
   if (!restore) {
-    const yes = '백업 후 테마 적용';
+    const yes = 'Back Up and Apply Theme';
     const answer = await vscode.window.showWarningMessage(
-      '실험 기능입니다. VS Code의 main.js와 workbench.desktop.main.js를 수정합니다. 이전 버전에서 창 전환이 반복됐고 무결성 경고나 실행 문제가 생길 수 있습니다. 확장 삭제 전에 기본 탭으로 복구하세요.',
+      'This experimental feature modifies main.js and workbench.desktop.main.js in VS Code. Earlier versions caused repeated window switching. You may see an integrity warning or experience startup issues. Restore the default tabs before uninstalling the extension.',
       {modal:true, detail:root}, yes);
     if (answer !== yes) return;
   }
   try {
     const changed = require('./patch.cjs')(root,restore);
-    if (!changed) return vscode.window.showInformationMessage('이미 기본 탭 상태입니다.');
-    return vscode.window.showInformationMessage('변경을 저장했습니다. 작업을 저장하고 ⌘Q로 완전히 종료한 후 다시 여세요.');
+    if (!changed) return vscode.window.showInformationMessage('Default project tabs are already active.');
+    return vscode.window.showInformationMessage('Changes saved. Save your work, quit VS Code with ⌘Q, then reopen it.');
   } catch (e) {
-    return vscode.window.showErrorMessage('탭 테마 변경 실패 · '+e.message);
+    return vscode.window.showErrorMessage('Could not change the tab theme: '+e.message);
   }
 }
 
@@ -73,15 +73,15 @@ exports.activate = context => {
   const add = (name, fn) => context.subscriptions.push(vscode.commands.registerCommand('nativeTabMerge.'+name,fn));
   add('merge', () => {
     if (!hasTheme(vscode.env.appRoot) && !vscode.workspace.getConfiguration('window').get('nativeTabs')) {
-      return vscode.window.showWarningMessage('Window: Native Tabs 설정을 켜고 VS Code를 다시 시작하세요.');
+      return vscode.window.showWarningMessage('Enable Window: Native Tabs in Settings and restart VS Code.');
     }
     return vscode.commands.executeCommand('workbench.action.mergeAllWindowTabs');
   });
   add('theme', () => changeTheme(false));
   add('restore', () => changeTheme(true));
   for (const [name,label,tip,priority] of [
-    ['merge','$(merge) Merge','모든 프로젝트 창 합치기',101],
-    ['theme','$(color-mode)','프로젝트 탭 색상 테마 적용',100]
+    ['merge','$(merge) Merge','Merge All Windows',101],
+    ['theme','$(color-mode)','Apply Project Tab Theme',100]
   ]) {
     const button = vscode.window.createStatusBarItem('nativeTabMerge.'+name,vscode.StatusBarAlignment.Left,priority);
     button.name = tip;
