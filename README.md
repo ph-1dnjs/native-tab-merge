@@ -18,22 +18,35 @@ Working across frontend, backend, and multiple projects often means keeping seve
 
 ### How to Use
 
-1. On macOS, open VS Code Settings (⌘,) and search for `window.nativeTabs`. Enable **Window: Native Tabs** and restart VS Code if prompted.
-2. Open each project in a separate VS Code window.
-3. In the window you want to keep, click **Merge** in the status bar or press **⌘⌥⇧M**.
-4. Click a project tab to switch projects. Drag a tab left or right to reorder it, or drag it out of the window to work separately.
+#### 1. Merge your projects
 
-When you reopen VS Code, Native Tab Merge groups windows restored during the first 25 seconds. If a project opens later, click **Merge** again.
+1. On macOS, open **Settings** (⌘,) and search for `window.nativeTabs`. Enable **Window: Native Tabs**. If VS Code asks to restart, save your work and restart it.
+2. Open each project in a separate VS Code window. In the window you want to keep, click **Merge** in the status bar or press **⌘⌥⇧M**.
+3. Click a tab to switch projects, drag it to reorder, or drag it out to create a separate window.
 
-### Customize Tab Colors (Experimental)
+Native tabs work without modifying VS Code. Windows restored during the first 25 seconds are merged automatically. If a project opens later, click **Merge** again.
 
-This option replaces native tabs with custom tabs on a supported macOS build of VS Code 1.103.1. It modifies VS Code installation files and may trigger an integrity warning.
+#### 2. Enable custom tabs and colors (optional, experimental)
 
-1. Click the color icon next to **Merge** and select **Back Up and Apply Theme**.
-2. Once the change is confirmed, save your work, quit VS Code with **⌘Q**, and reopen it.
-3. Click the eyedropper at the right end of the project tabs, then click any color on your screen. Press **Esc** to cancel. The editor theme stays unchanged.
+Use this mode for a single top row with the macOS window buttons on the left and colored project tabs on the right. VS Code tools stay in the row below. The editor theme stays unchanged.
 
-**Before uninstalling**, if you enabled custom colors, open the Command Palette (⌘⇧P), run **Native Tab Merge: Restore Default Project Tabs**, and restart VS Code.
+**Before you start:** This feature changes VS Code installation files and may cause an integrity warning or startup issues. It requires write access to VS Code and a verified macOS build of 1.103.1, 1.105.1, 1.110.0, 1.120.0, 1.140.0, 1.149.1, 1.150.0, or 1.151.0.
+
+1. **Check Workspace Trust.** If the status bar says **Restricted Mode**, open the Command Palette (⌘⇧P) and run **Workspaces: Manage Workspace Trust**. Review the folder and its contents. Only select **Trust** for a project you know is safe. If unsure, leave it restricted and use a trusted project for setup. The change applies to the VS Code installation.
+2. **Start setup.** Click the color icon next to **Merge**, or run **Native Tab Merge: Apply Project Tab Theme** from the Command Palette. If you just changed trust, run this command again.
+3. **Confirm the backup.** Check the installation path in the dialog. Select **Back Up and Apply Theme** to back up the original VS Code files and enable custom tabs. Your project files are untouched. If upgrading an older theme, select **Update Project Tabs** to keep the original backup. **Cancel** makes no changes.
+4. **Wait for confirmation.** When you see **Changes saved**, save your work in every window, quit VS Code completely with **⌘Q**, then reopen the app. Closing one window or running **Reload Window** is not enough. If setup reports an error, resolve it before restarting.
+5. **Pick a color.** Find the eyedropper at the right end of the project tabs. Click it, then click a pixel on your screen. Press **Esc** to cancel. If the eyedropper is already visible, you can change colors without running setup again.
+
+#### 3. Switch tabs and share zoom
+
+- **⌘1–⌘8** selects a custom tab by its current position. **⌘9** selects the last tab. If only one project is open or the position is empty, the corresponding editor group receives focus.
+- To change shortcuts, press **⌘K** then **⌘S** and search for **Native Tab Merge: Switch to**. User keybindings take priority.
+- Use **View → Appearance → Zoom In / Zoom Out** to change the size of the whole workspace. Shared zoom is the default. If windows still differ, open Settings, search for `window.zoomPerWindow`, turn it off, then zoom once. Editor font size is a separate setting.
+
+#### Restore or uninstall
+
+If you enabled custom tabs, run **Native Tab Merge: Restore Default Project Tabs** in a trusted window **before uninstalling**. After confirmation, save your work, quit with **⌘Q**, and reopen VS Code. Removing the extension alone leaves the modified files in place.
 
 ### Built for Multi-Project Workflows
 

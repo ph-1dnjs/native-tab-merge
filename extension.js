@@ -44,28 +44,51 @@ async function mergeAtStartup(context) {
 
 const hasTheme = root => fs.existsSync(path.join(root, 'out/folder-tabs/tabs-main.js'));
 
-async function changeTheme(restore) {
-  if (!vscode.workspace.isTrusted) return vscode.window.showWarningMessage('You can only change the tab theme in a trusted workspace.');
-  if (vscode.version !== '1.103.1') return vscode.window.showErrorMessage('Custom tab colors require VS Code 1.103.1.');
+async function changeTheme(restore,contextDir) {
+  if (!vscode.workspace.isTrusted) {
+    const manage = 'Manage Workspace Trust';
+    const choice = await vscode.window.showWarningMessage(
+      'Restricted Mode blocks changes to VS Code files. Open a project you trust, review Workspace Trust, then run the command again.',manage);
+    if (choice === manage) await vscode.commands.executeCommand('workbench.trust.manage');
+    return;
+  }
   const installed = '/Applications/Visual Studio Code.app/Contents/Resources/app';
   const root = vscode.env.appRoot.includes('/AppTranslocation/') ? installed : vscode.env.appRoot;
-  if (!restore && hasTheme(root)) {
-    return vscode.window.showInformationMessage('Use the eyedropper to the right of the project tabs to pick a color. If the tabs are missing, quit and reopen VS Code.');
-  }
-  if (!restore) {
-    const yes = 'Back Up and Apply Theme';
-    const answer = await vscode.window.showWarningMessage(
-      'This experimental feature modifies main.js and workbench.desktop.main.js in VS Code. Earlier versions caused repeated window switching. You may see an integrity warning or experience startup issues. Restore the default tabs before uninstalling the extension.',
-      {modal:true, detail:root}, yes);
-    if (answer !== yes) return;
-  }
   try {
+    if (!restore) {
+      const active = hasTheme(vscode.env.appRoot);
+      if (active && fs.readFileSync(path.join(vscode.env.appRoot,'out/folder-tabs/tabs-main.js')).equals(fs.readFileSync(path.join(contextDir,'tabs-main.js')))) {
+        return vscode.window.showInformationMessage('Use the eyedropper to the right of the project tabs to pick a color.');
+      }
+      if (!active && hasTheme(root)) return vscode.window.showInformationMessage('The theme is already installed. Save your work, quit VS Code with ⌘Q, then reopen it.');
+      const yes = active ? 'Update Project Tabs' : 'Back Up and Apply Theme';
+      const answer = await vscode.window.showWarningMessage(
+        'This experimental theme backs up and modifies VS Code installation files. Your project files are unchanged. You may see an integrity warning or startup issues. After applying, save your work, quit with ⌘Q, and reopen VS Code. Restore default tabs before uninstalling.',
+        {modal:true, detail:root}, yes);
+      if (answer !== yes) return;
+    }
+    if (root !== vscode.env.appRoot && require(path.join(root,'package.json')).version !== vscode.version) {
+      return vscode.window.showErrorMessage('The running version of VS Code differs from the installation in /Applications. Open the installed copy and try again.');
+    }
     const changed = require('./patch.cjs')(root,restore);
-    if (!changed) return vscode.window.showInformationMessage('Default project tabs are already active.');
-    return vscode.window.showInformationMessage('Changes saved. Save your work, quit VS Code with ⌘Q, then reopen it.');
+    if (!changed) return vscode.window.showInformationMessage(restore ? 'Default project tabs are already active.' : 'Quit VS Code with ⌘Q and reopen it to load the updated tabs.');
+    return vscode.window.showInformationMessage('Changes saved. Save your work, quit all VS Code windows with ⌘Q, then reopen VS Code. Reload Window alone will not apply these changes.');
   } catch (e) {
     return vscode.window.showErrorMessage('Could not change the tab theme: '+e.message);
   }
+}
+
+async function registerTabShortcuts(add) {
+  const select = 'nativeTabMerge._selectProjectTab';
+  const available = (await vscode.commands.getCommands()).includes(select);
+  if (!available) return;
+  const groups = ['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Last'];
+  groups.forEach((group,index) => add('switchToTab'+(index+1),async () => {
+    if (!await vscode.commands.executeCommand(select,index+1)) {
+      return vscode.commands.executeCommand('workbench.action.focus'+group+'EditorGroup');
+    }
+  }));
+  await vscode.commands.executeCommand('setContext','nativeTabMerge.projectTabs',available);
 }
 
 exports.activate = context => {
@@ -77,8 +100,8 @@ exports.activate = context => {
     }
     return vscode.commands.executeCommand('workbench.action.mergeAllWindowTabs');
   });
-  add('theme', () => changeTheme(false));
-  add('restore', () => changeTheme(true));
+  add('theme', () => changeTheme(false,context.extensionPath));
+  add('restore', () => changeTheme(true,context.extensionPath));
   for (const [name,label,tip,priority] of [
     ['merge','$(merge) Merge','Merge All Windows',101],
     ['theme','$(color-mode)','Apply Project Tab Theme',100]
@@ -91,5 +114,6 @@ exports.activate = context => {
     context.subscriptions.push(button);
     button.show();
   }
+  if (hasTheme(vscode.env.appRoot)) return registerTabShortcuts(add);
   return mergeAtStartup(context);
 };

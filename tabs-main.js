@@ -18,6 +18,32 @@ app.once('ready',()=>{
 function send(win,...args){
   if(!win.isDestroyed() && !win.webContents.isDestroyed()) win.webContents.send(channel,...args);
 }
+let sequence=0;
+const frames=new Map();
+function waitForFrame(win,ready){
+  const token=++sequence;
+  const cancel=()=>{clearTimeout(timer);frames.delete(win.id);};
+  const finish=()=>{cancel();ready();};
+  const timer=setTimeout(finish,350);
+  frames.set(win.id,{token,finish});
+  send(win,'prepare',token);
+  return cancel;
+}
+function layout(win){
+  const zoom=win.webContents.getZoomFactor();
+  const height=Math.round(38/zoom);
+  const left=Math.ceil(84/zoom);
+  return {zoom,height,left};
+}
+function updateLayout(win){
+  const {zoom,height,left}=layout(win);
+  if(!win.isFullScreen()){
+    const y=Math.round((height*zoom-14)/2);
+    const buttons=win.getWindowButtonPosition();
+    if(buttons?.x!==12 || buttons.y!==y)win.setWindowButtonPosition({x:12,y});
+  }
+  send(win,'layout',height,left,zoom);
+}
 const groups=groupsFactory((win,names,index)=>{
   windows.set(win.id,{win,count:names.length});
   send(win,'paint',names,index,color);
@@ -27,16 +53,16 @@ const groups=groupsFactory((win,names,index)=>{
   const width=Math.min(bounds.width,r.width),height=Math.min(bounds.height,r.height);
   return {width,height,x:Math.max(r.x,Math.min(r.x+r.width-width,x-Math.round(width/2))),
     y:Math.max(r.y,Math.min(r.y+r.height-height,y-32))};
-});
+},waitForFrame);
 function dropPoint(source){
   const {x,y}=screen.getCursorScreenPoint();
   const candidates=[...windows.values()].filter(({win})=>!win.isDestroyed() && win.isVisible());
   candidates.sort((a,b)=>Number(b.win===source)-Number(a.win===source));
-  for(const {win,count} of candidates){
-    const r=win.getContentBounds(),zoom=win.webContents.getZoomFactor();
-    if(x<r.x || x>=r.x+r.width || y<r.y-4 || y>r.y+32*zoom+4)continue;
-    const slot=Math.round((x-r.x)*count/Math.max(1,r.width-68*zoom));
-    return [win.id,Math.min(count,slot),x,y];
+  for(const {win,count,centers} of candidates){
+    const r=win.getContentBounds(),{zoom,height,left}=layout(win);
+    if(x<r.x+left*zoom || x>=r.x+r.width || y<r.y-4 || y>r.y+height*zoom+4)continue;
+    const slot=centers?.findIndex(center=>x<r.x+center*zoom) ?? -1;
+    return [win.id,slot<0?count:slot,x,y];
   }
   return [-1,0,x,y];
 }
@@ -45,14 +71,29 @@ app.on('browser-window-created',(_event,win)=>{
   const workbench=()=>!wc.isDestroyed() && wc.getURL().startsWith('vscode-file://vscode-app/') &&
     wc.getURL().split(/[?#]/)[0].endsWith('/vs/code/electron-browser/workbench/workbench.html');
   win.once('closed',()=>windows.delete(id));
+  for(const event of ['enter-full-screen','leave-full-screen']){
+    win.on(event,()=>{if(windows.has(id))updateLayout(win);});
+  }
   wc.on('did-finish-load',()=>{
     if(!workbench())return;
+    updateLayout(win);
     if(windows.has(id))groups.refresh(id);
     else groups.attach(win);
   });
   wc.ipc.on(channel,(evt,operation,value)=>{
     if(!workbench() || evt.senderFrame!==wc.mainFrame || !windows.has(id))return;
-    if(operation==='ready')groups.refresh(id);
+    if(operation==='centers'){
+      const state=windows.get(id);
+      if(Array.isArray(value) && value.length===state.count && value.every(Number.isFinite))state.centers=value;
+      return;
+    }
+    if(operation==='layout')return updateLayout(win);
+    if(operation==='frame'){
+      const frame=frames.get(id);
+      if(frame && frame.token===value)frame.finish();
+      return;
+    }
+    if(operation==='ready'){updateLayout(win);groups.refresh(id);}
     if(operation==='color' && valid(value)){
       color=value;
       for(const {win:w} of windows.values())send(w,'color',color);

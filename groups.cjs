@@ -1,11 +1,46 @@
-module.exports = function groups(render, create, fit) {
+module.exports = function groups(render, create, fit, waitForFrame) {
   const byWindow = new Map();
   let recent;
   function paint(group) {
     const labels = group.tabs.map(win => win.getTitle() || 'Project Tabs');
     for (const win of group.tabs) render(win, labels, group.tabs.indexOf(win));
   }
+  function cancelSwitch(group) {
+    const pending=group.pending;
+    if (!pending) return;
+    group.pending=null;
+    pending.cancel();
+    if (!pending.win.isDestroyed()) {
+      pending.win.hide();
+      pending.win.setOpacity(1);
+    }
+  }
+  function select(group,win) {
+    cancelSwitch(group);
+    const old=group.active;
+    if (old===win) return;
+    if (!waitForFrame || old.isFullScreen() || win.isVisible()) return activate(group,win);
+    const bounds=old.getBounds();
+    win.setBounds(bounds,false);
+    const level=old.webContents.getZoomLevel();
+    if (win.webContents.getZoomLevel()!==level) win.webContents.setZoomLevel(level);
+    // Stage the next renderer without activating the application or exposing a blank frame.
+    win.setOpacity(0);
+    win.showInactive();
+    const pending=group.pending={win};
+    pending.cancel=waitForFrame(win,()=>{
+      if (group.pending!==pending) return;
+      group.pending=null;
+      if (win.isDestroyed()) return;
+      group.active=win;
+      group.bounds=bounds;
+      win.setOpacity(1);
+      win.focus();
+      if (!old.isDestroyed()) old.hide();
+    });
+  }
   function activate(group, win, bounds) {
+    cancelSwitch(group);
     const old = group.active;
     recent = group;
     group.active = win;
@@ -17,6 +52,7 @@ module.exports = function groups(render, create, fit) {
     paint(group);
   }
   function remove(group, win) {
+    cancelSwitch(group);
     const idx = group.tabs.indexOf(win);
     group.tabs.splice(idx, 1);
     byWindow.delete(win.id);
@@ -61,7 +97,7 @@ module.exports = function groups(render, create, fit) {
     const win = from.tabs[index];
     if (!win || win.isDestroyed()) return;
     if (target === -2) return win.close();
-    if (target === 0) return activate(from,win);
+    if (target === 0) return select(from,win);
     const dest = target === -1 ? {tabs:[]} : byWindow.get(target);
     if (!dest) return;
     if (dest === from) {
@@ -77,18 +113,20 @@ module.exports = function groups(render, create, fit) {
   function cycle(id, step) {
     const g=byWindow.get(id);
     if (!g || g.tabs.length < 2) return false;
-    activate(g,g.tabs[(g.tabs.indexOf(g.active)+step+g.tabs.length)%g.tabs.length]);
+    select(g,g.tabs[(g.tabs.indexOf(g.pending?.win || g.active)+step+g.tabs.length)%g.tabs.length]);
     return true;
   }
   function merge(id) {
     const target = byWindow.get(id);
     if (!target) return;
+    cancelSwitch(target);
     for (const other of new Set(byWindow.values())) {
       if (other === target) continue;
       for (const win of other.tabs) {
         byWindow.set(win.id, target);
         target.tabs.push(win);
       }
+      cancelSwitch(other);
       other.active.hide();
     }
     recent = target;

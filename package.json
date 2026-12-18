@@ -2,9 +2,9 @@
   "name": "native-tab-merge",
   "icon": "icon.png",
   "displayName": "Native Tab Merge",
-  "description": "Bring all your VS Code projects together.",
-  "publisher": "local-una",
-  "version": "1.1.0",
+  "description": "Merge VS Code windows into native macOS tabs and switch projects by folder name.",
+  "publisher": "unana-dev",
+  "version": "1.4.0",
   "engines": {
     "vscode": "^1.103.1"
   },
@@ -23,7 +23,8 @@
   ],
   "contributes": {
     "configurationDefaults": {
-      "window.title": "${rootNameShort}"
+      "window.title": "${rootNameShort}",
+      "window.zoomPerWindow": false
     },
     "commands": [
       {
@@ -37,6 +38,51 @@
       {
         "command": "nativeTabMerge.restore",
         "title": "Native Tab Merge: Restore Default Project Tabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab1",
+        "title": "Native Tab Merge: Switch to Project Tab 1",
+        "enablement": "nativeTabMerge.projectTabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab2",
+        "title": "Native Tab Merge: Switch to Project Tab 2",
+        "enablement": "nativeTabMerge.projectTabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab3",
+        "title": "Native Tab Merge: Switch to Project Tab 3",
+        "enablement": "nativeTabMerge.projectTabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab4",
+        "title": "Native Tab Merge: Switch to Project Tab 4",
+        "enablement": "nativeTabMerge.projectTabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab5",
+        "title": "Native Tab Merge: Switch to Project Tab 5",
+        "enablement": "nativeTabMerge.projectTabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab6",
+        "title": "Native Tab Merge: Switch to Project Tab 6",
+        "enablement": "nativeTabMerge.projectTabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab7",
+        "title": "Native Tab Merge: Switch to Project Tab 7",
+        "enablement": "nativeTabMerge.projectTabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab8",
+        "title": "Native Tab Merge: Switch to Project Tab 8",
+        "enablement": "nativeTabMerge.projectTabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab9",
+        "title": "Native Tab Merge: Switch to Last Project Tab",
+        "enablement": "nativeTabMerge.projectTabs"
       }
     ],
     "keybindings": [
@@ -44,7 +90,65 @@
         "command": "nativeTabMerge.merge",
         "key": "cmd+alt+shift+m",
         "when": "isMac"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab1",
+        "key": "cmd+1",
+        "when": "isMac && nativeTabMerge.projectTabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab2",
+        "key": "cmd+2",
+        "when": "isMac && nativeTabMerge.projectTabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab3",
+        "key": "cmd+3",
+        "when": "isMac && nativeTabMerge.projectTabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab4",
+        "key": "cmd+4",
+        "when": "isMac && nativeTabMerge.projectTabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab5",
+        "key": "cmd+5",
+        "when": "isMac && nativeTabMerge.projectTabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab6",
+        "key": "cmd+6",
+        "when": "isMac && nativeTabMerge.projectTabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab7",
+        "key": "cmd+7",
+        "when": "isMac && nativeTabMerge.projectTabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab8",
+        "key": "cmd+8",
+        "when": "isMac && nativeTabMerge.projectTabs"
+      },
+      {
+        "command": "nativeTabMerge.switchToTab9",
+        "key": "cmd+9",
+        "when": "isMac && nativeTabMerge.projectTabs"
       }
     ]
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "macOS",
+    "native tabs",
+    "merge windows",
+    "projects"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ph-1dnjs/native-tab-merge.git"
   }
 }
