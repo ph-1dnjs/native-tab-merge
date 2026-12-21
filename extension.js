@@ -63,14 +63,15 @@ async function changeTheme(restore,contextDir) {
       if (!active && hasTheme(root)) return vscode.window.showInformationMessage('The theme is already installed. Save your work, quit VS Code with ⌘Q, then reopen it.');
       const yes = active ? 'Update Project Tabs' : 'Back Up and Apply Theme';
       const answer = await vscode.window.showWarningMessage(
-        'This experimental theme backs up and modifies VS Code installation files. Your project files are unchanged. You may see an integrity warning or startup issues. After applying, save your work, quit with ⌘Q, and reopen VS Code. Restore default tabs before uninstalling.',
+        'This experimental theme backs up and modifies VS Code installation files. Your project files are unchanged. You may see an integrity warning or startup issues. After applying, save your work, quit with ⌘Q, and reopen VS Code. After uninstalling, fully quit VS Code with ⌘Q and reopen it to finish removal. Reload Window alone is not enough.',
         {modal:true, detail:root}, yes);
       if (answer !== yes) return;
     }
     if (root !== vscode.env.appRoot && require(path.join(root,'package.json')).version !== vscode.version) {
       return vscode.window.showErrorMessage('The running version of VS Code differs from the installation in /Applications. Open the installed copy and try again.');
     }
-    const changed = require('./patch.cjs')(root,restore);
+    const patch = require('./patch.cjs');
+    const changed = patch(root,restore,patch.userData());
     if (!changed) return vscode.window.showInformationMessage(restore ? 'Default project tabs are already active.' : 'Quit VS Code with ⌘Q and reopen it to load the updated tabs.');
     return vscode.window.showInformationMessage('Changes saved. Save your work, quit all VS Code windows with ⌘Q, then reopen VS Code. Reload Window alone will not apply these changes.');
   } catch (e) {
@@ -116,4 +117,12 @@ exports.activate = context => {
   }
   if (hasTheme(vscode.env.appRoot)) return registerTabShortcuts(add);
   return mergeAtStartup(context);
+};
+
+// Cleanup at shutdown also covers a timeout in VS Code's post-uninstall process.
+exports.deactivate = () => {
+  if (process.platform !== 'darwin') return;
+  const {publisher,name} = require('./package.json');
+  const data = require('./patch.cjs').userData();
+  require('./uninstall.cjs').onShutdown(__dirname,publisher+'.'+name,process.execPath,data);
 };

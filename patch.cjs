@@ -55,7 +55,22 @@ function replace(file,bytes){
   fs.writeFileSync(temp,bytes,{flag:'wx',mode:fs.statSync(file).mode});
   try{fs.renameSync(temp,file);}finally{fs.rmSync(temp,{force:true});}
 }
-module.exports=function patch(root,restore){
+// Chromium can reuse a compiled workbench after its static tab import is removed.
+// Move the cache as a unit so the index and its entries always change together.
+function resetWorkbenchCache(root,userData){
+  const product=path.join(root,'product.json');
+  if(!fs.existsSync(product))return;
+  const {commit}=JSON.parse(fs.readFileSync(product,'utf8'));
+  if(typeof commit!=='string'||!/^[a-f0-9]{40}$/i.test(commit))return;
+  const cache=path.join(userData,'CachedData',commit,'chrome','js');
+  if(!fs.existsSync(cache))return;
+  const old=cache+'-ntm-'+crypto.randomUUID();
+  fs.renameSync(cache,old);
+  try{fs.rmSync(old,{recursive:true,force:true});}
+  catch(error){console.warn('Could not remove retired workbench cache:',error.message);}
+}
+
+module.exports=function patch(root,restore,userData){
   const out=path.join(root,'out'),dir=path.join(out,'folder-tabs');
   const present=fs.existsSync(dir);
   if(!present && restore)return false;
@@ -89,6 +104,7 @@ module.exports=function patch(root,restore){
     }
     if(changes.every(c=>c.current.equals(c.after)))return false;
   }
+  if(userData)resetWorkbenchCache(root,userData);
   const done=[];
   if(!present)fs.mkdirSync(dir);
   try{
@@ -112,7 +128,10 @@ module.exports=function patch(root,restore){
   }
   return true;
 };
+module.exports.userData=()=>process.env.VSCODE_PORTABLE
+  ?path.join(process.env.VSCODE_PORTABLE,'user-data')
+  :path.join(require('node:os').homedir(),'Library/Application Support/Code');
 if(require.main===module){
   if(process.argv[2]!=='restore')throw Error('This command only supports restore.');
-  module.exports('/Applications/Visual Studio Code.app/Contents/Resources/app',true);
+  module.exports('/Applications/Visual Studio Code.app/Contents/Resources/app',true,module.exports.userData());
 }

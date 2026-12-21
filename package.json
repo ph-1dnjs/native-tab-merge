@@ -4,11 +4,14 @@
   "displayName": "Native Tab Merge",
   "description": "Merge VS Code windows into native macOS tabs and switch projects by folder name.",
   "publisher": "unana-dev",
-  "version": "1.4.0",
+  "version": "1.4.5",
   "engines": {
     "vscode": "^1.103.1"
   },
   "main": "./extension.js",
+  "scripts": {
+    "vscode:uninstall": "node ./uninstall.cjs"
+  },
   "activationEvents": [
     "onStartupFinished"
   ],

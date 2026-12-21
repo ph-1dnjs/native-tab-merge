@@ -22,6 +22,7 @@ async function run(command, active, target, version = '1.104.0', trusted = true,
     'node:fs':{readFileSync:f=>Buffer.from(upgrade && f.startsWith('/mock/')?'new':'installed'),existsSync: file => file.startsWith('/AppTranslocation/') ? active : target},
     './patch.cjs': (root,restore) => {calls.push(restore?'restore':'apply'); return true;}
   };
+  modules['./patch.cjs'].userData=()=>'/mock';
   new Function('exports','require','process',fs.readFileSync('extension.js','utf8'))(ext,id=>modules[id],{platform:'darwin'});
   await ext.activate({subscriptions:[],extensionPath:'/mock'});
   await commands['nativeTabMerge.'+command]();

@@ -46,7 +46,11 @@ Use this mode for a single top row with the macOS window buttons on the left and
 
 #### Restore or uninstall
 
-If you enabled custom tabs, run **Native Tab Merge: Restore Default Project Tabs** in a trusted window **before uninstalling**. After confirmation, save your work, quit with **⌘Q**, and reopen VS Code. Removing the extension alone leaves the modified files in place.
+**After uninstalling, fully quit VS Code with ⌘Q and reopen it.** Save your work in all windows first. Closing a window or running **Reload Window** does not complete removal. If custom tabs still appear, quit and reopen VS Code once more.
+
+To restore the original tabs while keeping the extension installed, run **Native Tab Merge: Restore Default Project Tabs** in a trusted window, then quit with **⌘Q** and reopen VS Code.
+
+Switching between custom and default tabs resets the current VS Code build’s compiled JavaScript cache to prevent blank windows. Cleanup restores verified installation backups and removes the saved tab color. It leaves your own settings, including `window.nativeTabs`, unchanged. If the installation is read-only or the backups fail verification, reinstall the extension and run the restore command to see the error.
 
 ### Built for Multi-Project Workflows
 
