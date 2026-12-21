@@ -19,7 +19,7 @@ async function run(command, active, target, version = '1.104.0', trusted = true,
   const modules = {
     '/Applications/Visual Studio Code.app/Contents/Resources/app/package.json': {version},
     vscode:api, 'node:path':require('node:path'),
-    'node:fs':{readFileSync:f=>Buffer.from(upgrade && f.startsWith('/mock/')?'new':'installed'),existsSync: file => file.startsWith('/AppTranslocation/') ? active : target},
+    'node:fs':{readFileSync:f=>Buffer.from(upgrade && f === '/mock/tabs-ui.js'?'new':'installed'),existsSync: file => file.startsWith('/AppTranslocation/') ? active : target},
     './patch.cjs': (root,restore) => {calls.push(restore?'restore':'apply'); return true;}
   };
   modules['./patch.cjs'].userData=()=>'/mock';
@@ -45,6 +45,6 @@ test('new installs delegate build checks to the patcher', async()=>{
 test('restricted projects offer trust management without patching',async()=>{
   assert.equal(await run('theme',false,false,'1.151.0',false),'Manage Workspace Trust');
 });
-test('an older installed theme offers an upgrade',async()=>{
+test('a UI-only theme change offers an upgrade',async()=>{
   assert.equal(await run('theme',true,true,'1.151.0',true,true),'apply');
 });

@@ -4,6 +4,12 @@
 
 Stop switching between multiple VS Code windows. Merge them into a single window and navigate between projects using native macOS tabs.
 
+![VS Code on macOS with five project tabs above the editor and Home.tsx open in orbit-web](assets/preview.png)
+
+*Preview with sample projects and the experimental custom tab theme enabled.*
+
+The top row shows your projects. The tabs below the search bar show files in the active project. In this example, press **⌥2** to switch to `orbit-api`, then **⌥1** to return to `Home.tsx` in `orbit-web`. Each project keeps its own open files and terminal sessions.
+
 ### Why Native Tab Merge?
 
 Working across frontend, backend, and multiple projects often means keeping several VS Code windows open. Native Tab Merge brings them together into one organized workspace without losing your open files or terminal sessions.
@@ -30,7 +36,7 @@ Native tabs work without modifying VS Code. Windows restored during the first 25
 
 Use this mode for a single top row with the macOS window buttons on the left and colored project tabs on the right. VS Code tools stay in the row below. The editor theme stays unchanged.
 
-**Before you start:** This feature changes VS Code installation files and may cause an integrity warning or startup issues. It requires write access to VS Code and a verified macOS build of 1.103.1, 1.105.1, 1.110.0, 1.120.0, 1.140.0, 1.149.1, 1.150.0, or 1.151.0.
+**Before you start:** This feature changes VS Code installation files and may cause an integrity warning or startup issues. It requires write access to VS Code and a verified macOS build of 1.103.1, 1.105.1, 1.110.0, 1.120.0, 1.140.0, 1.149.1, 1.150.0, 1.151.0, or 1.151.1.
 
 1. **Check Workspace Trust.** If the status bar says **Restricted Mode**, open the Command Palette (⌘⇧P) and run **Workspaces: Manage Workspace Trust**. Review the folder and its contents. Only select **Trust** for a project you know is safe. If unsure, leave it restricted and use a trusted project for setup. The change applies to the VS Code installation.
 2. **Start setup.** Click the color icon next to **Merge**, or run **Native Tab Merge: Apply Project Tab Theme** from the Command Palette. If you just changed trust, run this command again.
@@ -40,8 +46,8 @@ Use this mode for a single top row with the macOS window buttons on the left and
 
 #### 3. Switch tabs and share zoom
 
-- **⌘1–⌘8** selects a custom tab by its current position. **⌘9** selects the last tab. If only one project is open or the position is empty, the corresponding editor group receives focus.
-- To change shortcuts, press **⌘K** then **⌘S** and search for **Native Tab Merge: Switch to**. User keybindings take priority.
+- **Option + 1–8 (⌥1–⌥8)** selects a custom tab by its current position. **Option + 9 (⌥9)** selects the last tab. If only one project is open or the position is empty, the corresponding editor group receives focus.
+- To customize a shortcut, press **⌘K** then **⌘S** and search for **Native Tab Merge: Switch to**. Double-click the command, press your preferred keys, then press **Enter**. Each tab has its own command. Existing user shortcuts take priority.
 - Use **View → Appearance → Zoom In / Zoom Out** to change the size of the whole workspace. Shared zoom is the default. If windows still differ, open Settings, search for `window.zoomPerWindow`, turn it off, then zoom once. Editor font size is a separate setting.
 
 #### Restore or uninstall

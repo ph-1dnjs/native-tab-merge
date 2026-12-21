@@ -14,6 +14,18 @@ test('unknown builds leave installation untouched', t => {
   assert.deepEqual(fs.readdirSync(dir),['package.json']);
 });
 
+test('1.151.1 is recognized but an altered mainImpl.js is rejected', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),'ntm-1511-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(dir,'out'));
+  fs.writeFileSync(path.join(dir,'package.json'),'{"version":"1.151.1"}');
+  const main = path.join(dir,'out/mainImpl.js');
+  fs.writeFileSync(main,'modified');
+  assert.throws(()=>patch(dir,false),/does not match the verified VS Code 1\.151\.1 build: mainImpl\.js/);
+  assert.equal(fs.readFileSync(main,'utf8'),'modified');
+  assert.ok(!fs.existsSync(path.join(dir,'out/folder-tabs')));
+});
+
 // Supply official Contents/Resources/app directories separated by the platform path delimiter.
 for (const source of (process.env.NTM_TEST_BUILDS || '').split(path.delimiter).filter(Boolean)) {
   test('apply and restore '+source, t => {

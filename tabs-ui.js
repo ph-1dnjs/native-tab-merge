@@ -45,6 +45,7 @@ export function projectTabRoot(body){
     .add,.picker{border-right:none}
     .picker{margin-left:auto;border-left:1px solid var(--line)}
     .tab{flex:0 1 auto;text-align:left;touch-action:none;justify-content:flex-start;overflow:hidden}
+    .tab:focus{outline:none}
     .tab[aria-selected=true]{background:var(--active);color:var(--text)}
     .label{margin:0 calc(34 * var(--pt)) 0 calc(12 * var(--pt));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .close{position:absolute;right:calc(9 * var(--pt));width:calc(22 * var(--pt));aspect-ratio:1;

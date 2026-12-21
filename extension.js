@@ -57,7 +57,8 @@ async function changeTheme(restore,contextDir) {
   try {
     if (!restore) {
       const active = hasTheme(vscode.env.appRoot);
-      if (active && fs.readFileSync(path.join(vscode.env.appRoot,'out/folder-tabs/tabs-main.js')).equals(fs.readFileSync(path.join(contextDir,'tabs-main.js')))) {
+      if (active && ['tabs-main.js','tabs-ui.js','groups.cjs'].every(file =>
+        fs.readFileSync(path.join(vscode.env.appRoot,'out/folder-tabs',file)).equals(fs.readFileSync(path.join(contextDir,file))))) {
         return vscode.window.showInformationMessage('Use the eyedropper to the right of the project tabs to pick a color.');
       }
       if (!active && hasTheme(root)) return vscode.window.showInformationMessage('The theme is already installed. Save your work, quit VS Code with ⌘Q, then reopen it.');

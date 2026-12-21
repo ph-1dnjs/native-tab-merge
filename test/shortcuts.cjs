@@ -23,12 +23,13 @@ test('number shortcuts follow current order, last position and detached groups',
   assert.deepEqual(selected,[1,2,10]);
 });
 
-test('all nine bindings are scoped and individually reassignable',()=>{
+test('Option 1–9 are individually reassignable and leave Command 1–9 free',()=>{
   const {commands,keybindings}=require('../package.json').contributes;
   for(let i=1;i<=9;i++){
-    const binding=keybindings.find(b=>b.key==='cmd+'+i);
+    assert.ok(!keybindings.some(b=>b.key==='cmd+'+i));
+    const binding=keybindings.find(b=>b.key==='alt+'+i);
     assert.equal(binding.command,'nativeTabMerge.switchToTab'+i);
-    assert.match(binding.when,/nativeTabMerge.projectTabs/);
+    assert.equal(binding.when,'isMac && nativeTabMerge.projectTabs');
     assert.ok(commands.some(c=>c.command===binding.command));
   }
 });

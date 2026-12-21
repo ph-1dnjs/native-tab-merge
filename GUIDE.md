@@ -14,6 +14,10 @@ Click the eyedropper beside the project tabs to pick a screen color. Press Esc t
 
 This feature backs up and modifies `main.js` (or `mainImpl.js`) and `workbench.desktop.main.js` on the macOS builds listed in the README. Earlier versions could switch windows repeatedly. The current version avoids reopening windows on focus. Integrity warnings, startup problems, and write permission errors are possible. Updates may overwrite the changes. When running from a read-only temporary location, the extension targets the installation in /Applications and verifies the original file hashes. If applying the theme fails, keep the default mode and resolve the error before restarting.
 
+## Project tab shortcuts
+
+With custom tabs active, use ⌥1–⌥8 for tabs by position and ⌥9 for the last tab. Press ⌘K then ⌘S, search for **Native Tab Merge: Switch to**, and double-click a command to assign a different shortcut. Press Enter to save.
+
 ## Restore default tabs
 
 **After uninstalling, fully quit VS Code with ⌘Q and reopen it.** Save your work in all windows first. Closing a window or running **Reload Window** does not complete removal. If custom tabs still appear, quit and reopen VS Code once more.
@@ -25,7 +29,7 @@ Switching between custom and default tabs resets the current VS Code build’s c
 If VS Code cannot open, quit it completely. With Node.js installed, run this command in Terminal to restore the default installation from backup.
 
 ```sh
-node "$HOME/.vscode/extensions/unana-dev.native-tab-merge-1.4.5/patch.cjs" restore
+node "$HOME/.vscode/extensions/unana-dev.native-tab-merge-1.4.8/patch.cjs" restore
 ```
 
 For local development builds, replace `unana-dev` with `local-una` in the path.
@@ -43,7 +47,7 @@ NTM_TEST_BUILDS="/Applications/Visual Studio Code.app/Contents/Resources/app" no
 python3 scripts/package.py
 ```
 
-If you use an SSH alias, replace github.com in the clone URL with your alias. Install `native-tab-merge-1.4.5.vsix` using **Extensions: Install from VSIX...**. Open the repository in VS Code and press F5 to launch the Extension Development Host. Tests simulate startup merging, focus changes, and tab groups. Verify rendering separately on macOS.
+If you use an SSH alias, replace github.com in the clone URL with your alias. Install `native-tab-merge-1.4.8.vsix` using **Extensions: Install from VSIX...**. Open the repository in VS Code and press F5 to launch the Extension Development Host. Tests simulate startup merging, focus changes, and tab groups. Verify rendering separately on macOS.
 
 - `extension.js` and `package.json` define commands, keybindings, status bar controls, and startup merging.
 - `patch.cjs` checks compatibility, backs up installation files, and restores them.
